@@ -2197,6 +2197,19 @@ public partial class XSharpBaseListener : IXSharpListener {
 	public virtual void ExitEos([NotNull] XSharpParser.EosContext context) { }
 
 	/// <summary>
+	/// Enter a parse tree produced by <see cref="XSharpParser.eol"/>.
+	/// <para>The default implementation does nothing.</para>
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	public virtual void EnterEol([NotNull] XSharpParser.EolContext context) { }
+	/// <summary>
+	/// Exit a parse tree produced by <see cref="XSharpParser.eol"/>.
+	/// <para>The default implementation does nothing.</para>
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	public virtual void ExitEol([NotNull] XSharpParser.EolContext context) { }
+
+	/// <summary>
 	/// Enter a parse tree produced by <see cref="XSharpParser.funcproc"/>.
 	/// <para>The default implementation does nothing.</para>
 	/// </summary>

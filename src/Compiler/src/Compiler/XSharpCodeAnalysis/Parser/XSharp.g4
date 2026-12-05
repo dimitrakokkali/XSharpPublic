@@ -76,6 +76,9 @@ entity              : namespace_
 eos                 : EOS+
                     ;
 
+eol                 : EOS+
+                    ;
+
 funcproc              : (Attributes=attributes)?
                         (Modifiers=funcprocModifiers)?
                         InitExit=(INIT|EXIT)?               // XPP style
@@ -156,7 +159,7 @@ vodllmethod         : D=DLL T=(METHOD|ACCESS|ASSIGN|CONSTRUCTOR|DESTRUCTOR) (~EO
                     ;
 
 
-parameterList       : LPAREN (Params+=parameter (COMMA Params+=parameter)*)? RPAREN
+parameterList       : LPAREN eol? (Params+=parameter (COMMA eol? Params+=parameter)*)? eol? RPAREN
                     ;
 
 parameter           : (Attributes=attributes)? Self=SELF? Id=identifier (Op=assignoperator Default=expression)? (Modifiers=parameterDeclMods Type=datatype)?
@@ -416,9 +419,9 @@ property            : (Attributes=attributes)? (Modifiers=memberModifiers)?
                     ;
 
 propertyParameterList
-                    : L=LBRKT  (Params+=parameter (COMMA Params+=parameter)*)? R=RBRKT
+                    : L=LBRKT  eol? (Params+=parameter (COMMA eol? Params+=parameter)*)? eol? R=RBRKT
                     // Parentheses are parsed but may generate an error in the future
-                    | L=LPAREN (Params+=parameter (COMMA Params+=parameter)*)? R=RPAREN
+                    | L=LPAREN eol? (Params+=parameter (COMMA eol? Params+=parameter)*)? eol? R=RPAREN
                     ;
                     /*
                      Examples of Auto Accessors
@@ -566,21 +569,21 @@ memberModifiers     : ( Tokens+=(NEW | PRIVATE | HIDDEN | PROTECTED | PUBLIC | E
 attributes          : ( AttrBlk+=attributeBlock )+
                     ;
 
-attributeBlock      : LBRKT Target=attributeTarget? Attributes+=attribute (COMMA Attributes+=attribute)* RBRKT
+attributeBlock      : LBRKT Target=attributeTarget? eol? Attributes+=attribute (COMMA eol? Attributes+=attribute)* eol? RBRKT
                     | String=BRACKETED_STRING_CONST
                     ;
 
 attributeTarget     : Token=(ID | CLASS | CONSTRUCTOR | DELEGATE | ENUM | EVENT | FIELD | INTERFACE | METHOD | PROPERTY  | RETURN | STRUCTURE ) COLON
                     ;
 
-attribute           : Name=name (LPAREN (Params+=attributeParam (COMMA Params+=attributeParam)* )? RPAREN )?
+attribute           : Name=name (LPAREN eol? (Params+=attributeParam (COMMA eol? Params+=attributeParam)* )? eol? RPAREN )?
                     ;
 
 attributeParam      : Name=identifierName Op=assignoperator Expr=expression     #propertyAttributeParam
                     | Expr=expression                                           #exprAttributeParam
                     ;
 
-globalAttributes    : LBRKT Target=globalAttributeTarget Attributes+=attribute (COMMA Attributes+=attribute)* RBRKT EOS
+globalAttributes    : LBRKT Target=globalAttributeTarget eol? Attributes+=attribute (COMMA eol? Attributes+=attribute)* eol? RBRKT EOS
                     ;
 
 globalAttributeTarget : Token=ID COLON      // We'll Check for ASSEMBLY and MODULE later
@@ -775,7 +778,7 @@ localvar           : (Const=CONST)? ( Dim=DIM )? Id=varidentifier (LBRKT ArraySu
 impliedvar         : (Const=CONST)? Id=varidentifier Op=assignoperator Expression=expression
                    ;
 
-
+                   
 fielddecl          : FIELD Fields+=identifierName (COMMA Fields+=identifierName)* (IN Alias=identifierName)? end=eos
                    ;
 
@@ -820,12 +823,12 @@ foxlparameters      : T=LPARAMETERS LParameters+=foxlparameter[$T] (COMMA LParam
                     // AS Type OF ClassLib is ignored in FoxPro too, except when calling COM components
                     // second variation to redim class members
 foxdimvar[IToken T]  : (Amp=AMP)? Id=varidentifierName
-                        ( LBRKT  Dims+=expression (COMMA Dims+=expression)* RBRKT
-                        | LPAREN Dims+=expression (COMMA Dims+=expression)* RPAREN )
+                        ( LBRKT eol?  Dims+=expression (COMMA eol? Dims+=expression)* eol? RBRKT
+                        | LPAREN eol? Dims+=expression (COMMA eol? Dims+=expression)* eol? RPAREN )
                         XT=foxtypedecl?
                     | Expr=expression
-                        ( LBRKT  Dims+=expression (COMMA Dims+=expression)* RBRKT
-                        | LPAREN Dims+=expression (COMMA Dims+=expression)* RPAREN )
+                        ( LBRKT  eol? Dims+=expression (COMMA eol? Dims+=expression)* eol? RBRKT
+                        | LPAREN eol? Dims+=expression (COMMA eol? Dims+=expression)* eol? RPAREN )
                         XT=foxtypedecl?
                     ;
 
@@ -1001,7 +1004,7 @@ objectOrCollectioninitializer : ObjInit=objectinitializer
                               | CollInit=collectioninitializer
                               ;
 
-objectinitializer   : LCURLY (Members+=memberinitializer (COMMA Members+=memberinitializer)*)? RCURLY
+objectinitializer   : LCURLY eol? (Members+=memberinitializer (COMMA eol? Members+=memberinitializer)*)? eol? RCURLY
                     ;
 
 memberinitializer   : Name=identifierName Op=assignoperator Expr=initializervalue
@@ -1011,18 +1014,18 @@ initializervalue    : Init=objectOrCollectioninitializer // Put this first to ma
                     | Expr=expression
                     ;
 
-complexInitExpr     : LCURLY Members+=initializerMember (COMMA Members+=initializerMember)* RCURLY
+complexInitExpr     : LCURLY eol? Members+=initializerMember (COMMA eol? Members+=initializerMember)* eol? RCURLY
                     ;
 
 initializerMember   : Init=complexInitExpr
                     | Expr=expression
                     ;
 
-collectioninitializer : LCURLY Members+=initializerMember (COMMA Members+=initializerMember)* RCURLY
+collectioninitializer : LCURLY eol? Members+=initializerMember (COMMA eol? Members+=initializerMember)* eol? RCURLY
                       ;
 
                       // In FoxPro dialect we combine arr[1][2] into arr[1,2]
-bracketedArgumentList : Args+=unnamedArgument (COMMA Args+=unnamedArgument)*
+bracketedArgumentList : eol? Args+=unnamedArgument (COMMA eol? Args+=unnamedArgument)* eol?
                       ;
 
                       // NOTE: Separate rule for bracketedarguments because they cannot use identifierName syntax
@@ -1030,7 +1033,7 @@ unnamedArgument     :  Expr=expression
                     ;
 
                     // NOTE: Optional argumentlist is handled in the rules that use this rule
-argumentList        :  Args+=namedArgument (COMMA Args+=namedArgument)*
+argumentList        :  eol? Args+=namedArgument (COMMA eol? Args+=namedArgument)* eol?
                     ;
 
                     // NOTE: Expression is optional so we can skip arguments for VO/Vulcan compatibility
@@ -1100,7 +1103,7 @@ usualTypeName       : NativeType=nativeType					// just type typenames that are 
                     // Separate rule for Array with zero elements, to prevent entering the first arrayElement rule
                     // with a missing Expression which would not work for the core dialect
 literalArray        : (LT Type=datatype GT)? LCURLY RCURLY															// {}
-                    | (LT Type=datatype GT)? LCURLY Elements+=arrayElement (COMMA Elements+=arrayElement)* RCURLY   // {e,e,e} or {e,,e} or {,e,} etc
+                    | (LT Type=datatype GT)? LCURLY eol? Elements+=arrayElement (COMMA eol? Elements+=arrayElement)* eol? RCURLY   // {e,e,e} or {e,,e} or {,e,} etc
                     ;
 
 arrayElement        : Expr=expression?      // VO Array elements are optional
@@ -1108,7 +1111,7 @@ arrayElement        : Expr=expression?      // VO Array elements are optional
 
 // Anonymous Types
 
-anonType            : CLASS LCURLY (Members+=anonMember (COMMA Members+=anonMember)*)? RCURLY
+anonType            : CLASS LCURLY eol? (Members+=anonMember (COMMA eol? Members+=anonMember)*)? eol? RCURLY
                     ;
 
 anonMember          : Name=identifierName Op=assignoperator Expr=expression
@@ -1117,16 +1120,16 @@ anonMember          : Name=identifierName Op=assignoperator Expr=expression
 
 // For tuples without the keyword we force 2 elements to avoid confusion with typecasts
 
-tupleType           : T=TUPLE LPAREN Elements+=tupleTypeElement (COMMA Elements+=tupleTypeElement)* RPAREN
-                    | T=TUPLE LCURLY Elements+=tupleTypeElement (COMMA Elements+=tupleTypeElement)* RCURLY
-                    | LPAREN Elements+=tupleTypeElement COMMA Elements+=tupleTypeElement (COMMA Elements+=tupleTypeElement)* RPAREN
+tupleType           : T=TUPLE LPAREN eol? Elements+=tupleTypeElement (COMMA eol? Elements+=tupleTypeElement)* eol? RPAREN
+                    | T=TUPLE LCURLY eol? Elements+=tupleTypeElement (COMMA eol? Elements+=tupleTypeElement)* eol? RCURLY
+                    | LPAREN eol? Elements+=tupleTypeElement COMMA eol? Elements+=tupleTypeElement (COMMA eol? Elements+=tupleTypeElement)* eol? RPAREN
                     ;
 
 tupleTypeElement    : (identifierName AS)? datatype
                     ;
 
-tupleExpr           : T=TUPLE LCURLY Args+=tupleExprArgument (COMMA Args+=tupleExprArgument)* RCURLY
-                    | T=TUPLE LPAREN Args+=tupleExprArgument (COMMA Args+=tupleExprArgument)* RPAREN
+tupleExpr           : T=TUPLE LCURLY eol? Args+=tupleExprArgument (COMMA eol? Args+=tupleExprArgument)* eol? RCURLY
+                    | T=TUPLE LPAREN eol? Args+=tupleExprArgument (COMMA eol? Args+=tupleExprArgument)* eol? RPAREN
                     ;
 
 tupleExprArgument   : Name=identifierName Op=assignoperator Expr=expression
@@ -1169,7 +1172,7 @@ anonymousMethodExpression : (Async=ASYNC)? Delegate=DELEGATE (LPAREN ParamList=e
                             LCURLY Code=codeblockCode RCURLY
                           ;
 
-explicitAnonymousFunctionParamList  : Params+=explicitAnonymousFunctionParameter (COMMA Params+=explicitAnonymousFunctionParameter)*
+explicitAnonymousFunctionParamList  : eol? Params+=explicitAnonymousFunctionParameter (COMMA eol? Params+=explicitAnonymousFunctionParameter)* eol?
                                     ;
 
 explicitAnonymousFunctionParameter      : Id=identifier Mod=parameterDeclMods Type=datatype

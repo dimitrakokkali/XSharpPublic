@@ -1903,6 +1903,17 @@ public interface IXSharpListener : IParseTreeListener {
 	void ExitEos([NotNull] XSharpParser.EosContext context);
 
 	/// <summary>
+	/// Enter a parse tree produced by <see cref="XSharpParser.eol"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	void EnterEol([NotNull] XSharpParser.EolContext context);
+	/// <summary>
+	/// Exit a parse tree produced by <see cref="XSharpParser.eol"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	void ExitEol([NotNull] XSharpParser.EolContext context);
+
+	/// <summary>
 	/// Enter a parse tree produced by <see cref="XSharpParser.funcproc"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
